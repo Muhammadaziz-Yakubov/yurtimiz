@@ -7,7 +7,7 @@ import Service from '../models/Service.js';
 dotenv.config();
 
 const token = process.env.TELEGRAM_BOT_TOKEN;
-const webAppUrl = process.env.WEB_APP_URL || 'http://localhost:5173';
+const webAppUrl = process.env.WEB_APP_URL || 'https://yurtimiz.vercel.app';
 const ADMIN_CHAT_ID = 6620142322;
 
 let bot = null;

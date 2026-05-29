@@ -6,7 +6,7 @@ import CategoryPage from './pages/CategoryPage';
 import AddService from './pages/AddService';
 import { Home as HomeIcon, LayoutGrid, PlusCircle, User, Phone, Hash, ChevronRight, MessageSquare, ShieldAlert, LogOut, Loader2, ArrowRight } from 'lucide-react';
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || '';
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'https://yurtimiz.onrender.com';
 
 // Login View for Unauthenticated Users
 const LoginView = ({ onLoginSuccess }) => {
