@@ -5,6 +5,17 @@ import { notifyAdminNewService } from '../bot/telegramBot.js';
 
 const router = express.Router();
 
+// GET /api/services - Fetch all services (Admin Only)
+router.get('/', protect, async (req, res) => {
+  try {
+    const services = await Service.find().sort({ createdAt: -1 });
+    res.json({ success: true, data: services });
+  } catch (error) {
+    console.error('Fetch All Services Error:', error);
+    res.status(500).json({ success: false, message: 'Ustalarni yuklashda xatolik yuz berdi' });
+  }
+});
+
 // GET /api/services/featured - Fetch featured approved service providers
 router.get('/featured', async (req, res) => {
   try {

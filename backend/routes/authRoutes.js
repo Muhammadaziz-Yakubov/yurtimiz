@@ -2,8 +2,72 @@ import express from 'express';
 import jwt from 'jsonwebtoken';
 import Admin from '../models/Admin.js';
 import BotUser from '../models/BotUser.js';
+import Category from '../models/Category.js';
+import Service from '../models/Service.js';
+import protect from '../middleware/authMiddleware.js';
 
 const router = express.Router();
+
+// GET /api/stats - Fetch system statistics (Admin Only)
+router.get('/stats', protect, async (req, res) => {
+  try {
+    const totalUsers = await BotUser.countDocuments();
+    const totalCategories = await Category.countDocuments();
+    const totalServices = await Service.countDocuments();
+    const approvedServices = await Service.countDocuments({ status: 'approved' });
+    const pendingServices = await Service.countDocuments({ status: 'pending' });
+
+    // Category breakdown
+    const services = await Service.find();
+    const categoryCounts = {};
+    services.forEach(s => {
+      if (s.category) {
+        categoryCounts[s.category] = (categoryCounts[s.category] || 0) + 1;
+      }
+    });
+
+    res.json({
+      success: true,
+      data: {
+        totalUsers,
+        totalCategories,
+        totalServices,
+        approvedServices,
+        pendingServices,
+        categoryCounts
+      }
+    });
+  } catch (error) {
+    console.error('Fetch Stats Error:', error);
+    res.status(500).json({ success: false, message: 'Statistikani yuklashda xatolik yuz berdi' });
+  }
+});
+
+// GET /api/bot-users - Fetch all bot users (Admin Only)
+router.get('/bot-users', protect, async (req, res) => {
+  try {
+    const botUsers = await BotUser.find().sort({ createdAt: -1 });
+    res.json({ success: true, data: botUsers });
+  } catch (error) {
+    console.error('Fetch Bot Users Error:', error);
+    res.status(500).json({ success: false, message: 'Foydalanuvchilarni yuklashda xatolik yuz berdi' });
+  }
+});
+
+// DELETE /api/bot-users/:id - Delete a bot user (Admin Only)
+router.delete('/bot-users/:id', protect, async (req, res) => {
+  const { id } = req.params;
+  try {
+    const deletedUser = await BotUser.findByIdAndDelete(id);
+    if (!deletedUser) {
+      return res.status(404).json({ success: false, message: 'Foydalanuvchi topilmadi!' });
+    }
+    res.json({ success: true, message: 'Foydalanuvchi tizimdan o\'chirildi' });
+  } catch (error) {
+    console.error('Delete Bot User Error:', error);
+    res.status(500).json({ success: false, message: 'Foydalanuvchini o\'chirishda xatolik yuz berdi' });
+  }
+});
 
 // GET /api/bot-users/:chatId
 router.get('/bot-users/:chatId', async (req, res) => {

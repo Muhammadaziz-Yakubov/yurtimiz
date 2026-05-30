@@ -4,9 +4,14 @@ import Header from './components/Header';
 import Home from './pages/Home';
 import CategoryPage from './pages/CategoryPage';
 import AddService from './pages/AddService';
+import AdminDashboard from './pages/AdminDashboard';
+import AdminLogin from './pages/AdminLogin';
 import { Home as HomeIcon, LayoutGrid, PlusCircle, User, Phone, Hash, ChevronRight, MessageSquare, ShieldAlert, LogOut, Loader2, ArrowRight } from 'lucide-react';
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'https://yurtimiz.onrender.com';
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
+    ? 'http://localhost:5000' 
+    : 'https://yurtimiz.onrender.com');
 
 // Login View for Unauthenticated Users
 const LoginView = ({ onLoginSuccess }) => {
@@ -441,15 +446,17 @@ function App() {
   }
 
   // Protect App pages. If user is not authenticated, force LoginView
-  if (!user) {
+  const isAdminRoute = location.pathname.startsWith('/admin');
+
+  if (!isAdminRoute && !user) {
     return <LoginView onLoginSuccess={handleLoginSuccess} />;
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f8f9fa] text-gray-900 select-none animate-fade-in-up">
+    <div className="min-h-screen flex flex-col bg-[#f8f9fa] text-gray-900 select-none animate-fade-in-up font-sans">
       
       {/* Premium glass header */}
-      <Header />
+      {!isAdminRoute && <Header />}
 
       {/* Main viewport */}
       <main className="flex-grow w-full">
@@ -459,65 +466,69 @@ function App() {
           <Route path="/services/:categorySlug" element={<CategoryPage />} />
           <Route path="/add" element={<AddService user={user} />} />
           <Route path="/profile" element={<ProfileView user={user} setUser={setUser} />} />
+          <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="*" element={<Home />} />
         </Routes>
       </main>
 
       {/* STICKY LIGHT GLASS BOTTOM NAVIGATION BAR */}
-      <div
-        className="sticky bottom-0 left-0 right-0 z-50 mt-auto w-full bg-white/95 backdrop-blur-md border-t border-gray-100/80 shadow-[0_-4px_20px_rgba(0,0,0,0.02)]"
-        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 2px)' }}
-      >
-        <div className="max-w-md mx-auto">
-          <nav className="px-6 py-2 flex items-center justify-around">
-            
-            {/* Tab 1: Asosiy */}
-            <button
-              onClick={() => navigate('/')}
-              className={`flex flex-col items-center gap-1.5 transition-all duration-200 active:scale-90 ${
-                activeTab() === 'home' ? 'text-brand-orange scale-105' : 'text-gray-400 hover:text-gray-600'
-              }`}
-            >
-              <HomeIcon className="w-5 h-5 stroke-[2.2]" />
-              <span className="text-[9px] font-bold uppercase tracking-wider">Asosiy</span>
-            </button>
+      {!isAdminRoute && (
+        <div
+          className="sticky bottom-0 left-0 right-0 z-50 mt-auto w-full bg-white/95 backdrop-blur-md border-t border-gray-100/80 shadow-[0_-4px_20px_rgba(0,0,0,0.02)]"
+          style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 2px)' }}
+        >
+          <div className="max-w-md mx-auto">
+            <nav className="px-6 py-2 flex items-center justify-around">
+              
+              {/* Tab 1: Asosiy */}
+              <button
+                onClick={() => navigate('/')}
+                className={`flex flex-col items-center gap-1.5 transition-all duration-200 active:scale-90 ${
+                  activeTab() === 'home' ? 'text-brand-orange scale-105' : 'text-gray-400 hover:text-gray-600'
+                }`}
+              >
+                <HomeIcon className="w-5 h-5 stroke-[2.2]" />
+                <span className="text-[9px] font-bold uppercase tracking-wider">Asosiy</span>
+              </button>
 
-            {/* Tab 2: Kategoriyalar */}
-            <button
-              onClick={() => navigate('/categories')}
-              className={`flex flex-col items-center gap-1.5 transition-all duration-200 active:scale-90 ${
-                activeTab() === 'categories' ? 'text-brand-orange scale-105' : 'text-gray-400 hover:text-gray-600'
-              }`}
-            >
-              <LayoutGrid className="w-5 h-5 stroke-[2.2]" />
-              <span className="text-[9px] font-bold uppercase tracking-wider">Kategoriyalar</span>
-            </button>
+              {/* Tab 2: Kategoriyalar */}
+              <button
+                onClick={() => navigate('/categories')}
+                className={`flex flex-col items-center gap-1.5 transition-all duration-200 active:scale-90 ${
+                  activeTab() === 'categories' ? 'text-brand-orange scale-105' : 'text-gray-400 hover:text-gray-600'
+                }`}
+              >
+                <LayoutGrid className="w-5 h-5 stroke-[2.2]" />
+                <span className="text-[9px] font-bold uppercase tracking-wider">Kategoriyalar</span>
+              </button>
 
-            {/* Tab 3: Qo'shish */}
-            <button
-              onClick={() => navigate('/add')}
-              className={`flex flex-col items-center gap-1.5 transition-all duration-200 active:scale-90 ${
-                activeTab() === 'add' ? 'text-brand-orange scale-105' : 'text-gray-400 hover:text-gray-600'
-              }`}
-            >
-              <PlusCircle className={`w-5.5 h-5.5 stroke-[2.2] ${activeTab() === 'add' ? 'text-brand-orange fill-brand-orangeLight/40' : 'text-gray-400'}`} />
-              <span className="text-[9px] font-bold uppercase tracking-wider">Qo'shish</span>
-            </button>
+              {/* Tab 3: Qo'shish */}
+              <button
+                onClick={() => navigate('/add')}
+                className={`flex flex-col items-center gap-1.5 transition-all duration-200 active:scale-90 ${
+                  activeTab() === 'add' ? 'text-brand-orange scale-105' : 'text-gray-400 hover:text-gray-600'
+                }`}
+              >
+                <PlusCircle className={`w-5.5 h-5.5 stroke-[2.2] ${activeTab() === 'add' ? 'text-brand-orange fill-brand-orangeLight/40' : 'text-gray-400'}`} />
+                <span className="text-[9px] font-bold uppercase tracking-wider">Qo'shish</span>
+              </button>
 
-            {/* Tab 4: Profil */}
-            <button
-              onClick={() => navigate('/profile')}
-              className={`flex flex-col items-center gap-1.5 transition-all duration-200 active:scale-90 ${
-                activeTab() === 'profile' ? 'text-brand-orange scale-105' : 'text-gray-400 hover:text-gray-600'
-              }`}
-            >
-              <User className="w-5 h-5 stroke-[2.2]" />
-              <span className="text-[9px] font-bold uppercase tracking-wider">Profil</span>
-            </button>
+              {/* Tab 4: Profil */}
+              <button
+                onClick={() => navigate('/profile')}
+                className={`flex flex-col items-center gap-1.5 transition-all duration-200 active:scale-90 ${
+                  activeTab() === 'profile' ? 'text-brand-orange scale-105' : 'text-gray-400 hover:text-gray-600'
+                }`}
+              >
+                <User className="w-5 h-5 stroke-[2.2]" />
+                <span className="text-[9px] font-bold uppercase tracking-wider">Profil</span>
+              </button>
 
-          </nav>
+            </nav>
+          </div>
         </div>
-      </div>
+      )}
 
     </div>
   );
